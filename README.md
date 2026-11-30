@@ -41,6 +41,8 @@ Switch to the 5.x branch to read the documentation for the 5.x version.
 
 Switch to the 6.x branch to read the documentation for the 6.x version.
 
+Switch to the 7.x branch to read the documentation for the 7.x version.
+
 Switch to the master branch to read the documentation for the latest version.
 
 
@@ -245,7 +247,8 @@ and more efficient way(s) things could be implemented in this package.
 
 ## Contributing
 
-- master branch currently contains code for the latest version, which as of Oct 2025 is 7.x
+- master branch currently contains code for the latest version, which as of Dec 2026 is 8.x
+- Bugfixes for version 7.x should be applied to the 7.x branch.
 - Bugfixes for version 6.x should be applied to the 6.x branch.
 - Bugfixes for version 5.x should be applied to the 5.x branch.
 - Bugfixes for version 4.x should be applied to the 4.X branch.
