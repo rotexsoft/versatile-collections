@@ -63,7 +63,9 @@ trait CollectionInterfaceImplementationTrait
             
             throw new InvalidArgumentException($msg);
             
-        } else if( \method_exists(static::class, $name) ) {
+        }
+        
+        if( \method_exists(static::class, $name) ) {
             
             // valid method name was supplied but conflicts with an
             // already defined real class method
@@ -171,7 +173,7 @@ trait CollectionInterfaceImplementationTrait
             return static::class.'::'.$name;
         }
         
-        if( $search_parent_class_registration === true ) {
+        if( $search_parent_class_registration ) {
             
             $parent_class = \get_parent_class(static::class);
 
@@ -313,7 +315,7 @@ trait CollectionInterfaceImplementationTrait
      */
     public static function makeNew(iterable $items=[], bool $preserve_keys=true): CollectionInterface
     {
-        if ($preserve_keys === true) {
+        if ($preserve_keys) {
 
             $collection = new static();
 
@@ -354,12 +356,10 @@ trait CollectionInterfaceImplementationTrait
     {
         if ( \array_key_exists($key, $this->versatile_collections_items) ) {
 
-            return $this->versatile_collections_items[$key];
-            
-        } else {
-
-            throw new NonExistentItemException($this::class."::offsetGet({$key})");
+            return $this->versatile_collections_items[$key];    
         }
+
+        throw new NonExistentItemException($this::class."::offsetGet({$key})");
     }
 
     /**
@@ -527,7 +527,7 @@ trait CollectionInterfaceImplementationTrait
      */
     public function filterFirstN(callable $filterer, ?int $max_number_of_filtered_items_to_return =null, bool $copy_keys=false, bool $bind_callback_to_this=true, bool $remove_filtered_items=false): CollectionInterface
     {
-        if( $bind_callback_to_this === true ) {
+        if( $bind_callback_to_this ) {
             
             $filterer = Utils::bindObjectAndScopeToClosure(
                 Utils::getClosureFromCallable($filterer), 
@@ -583,7 +583,7 @@ trait CollectionInterfaceImplementationTrait
      */
     public function transform(callable $transformer, bool $bind_callback_to_this=true): CollectionInterface
     {
-        if( $bind_callback_to_this === true ) {
+        if( $bind_callback_to_this ) {
             
             $transformer = Utils::bindObjectAndScopeToClosure(
                 Utils::getClosureFromCallable($transformer), 
@@ -955,7 +955,7 @@ trait CollectionInterfaceImplementationTrait
         callable $callback, mixed $termination_value=false, bool $bind_callback_to_this=true
     ): CollectionInterface
     {
-        if( $bind_callback_to_this === true ) {
+        if( $bind_callback_to_this ) {
             
             $callback = Utils::bindObjectAndScopeToClosure(
                 Utils::getClosureFromCallable($callback), 
@@ -981,7 +981,7 @@ trait CollectionInterfaceImplementationTrait
         callable $callback, bool $preserve_keys = true, bool $bind_callback_to_this=true
     ): CollectionInterface
     {
-        if( $bind_callback_to_this === true ) {
+        if( $bind_callback_to_this ) {
             
             $callback = Utils::bindObjectAndScopeToClosure(
                 Utils::getClosureFromCallable($callback), 
@@ -997,7 +997,7 @@ trait CollectionInterfaceImplementationTrait
             // so that $new_collection->offsetSet(...) will be invoked which will
             // trigger type-checking in sub-classes like StrictlyTypedCollection
             
-            if( $preserve_keys === true ) {
+            if( $preserve_keys ) {
                 
                 $new_collection[$key] = $callback($key, $item);
                 
@@ -1140,8 +1140,7 @@ trait CollectionInterfaceImplementationTrait
     
     /**
      * @see \VersatileCollections\CollectionInterface::randomKeys()
-     * 
-     * @psalm-suppress LessSpecificImplementedReturnType 
+     * @psalm-suppress MoreSpecificReturnType
      */
     public function randomKeys(int $number = 1): CollectionInterface
     {
@@ -1275,7 +1274,7 @@ trait CollectionInterfaceImplementationTrait
      * 
      * @psalm-suppress MissingClosureParamType 
      */
-    public function searchByCallback(callable $callback, bool $bind_callback_to_this=true) 
+    public function searchByCallback(callable $callback, bool $bind_callback_to_this=true): array|false 
     {
         $results = [];
         $searcher = function($key, $item) use ($callback, &$results): void {
@@ -1401,7 +1400,6 @@ trait CollectionInterfaceImplementationTrait
         
         // last parameter is the array to be sorted
         $multi_sort_args[] = &$array_to_be_sorted;
-        /** @psalm-suppress ArgumentTypeCoercion */
         \array_multisort(...$multi_sort_args);
         $sorted_array_with_preserved_keys_with_prefix = \array_pop($multi_sort_args);
         $sorted_array_with_preserved_keys = [];
@@ -1607,10 +1605,7 @@ trait CollectionInterfaceImplementationTrait
      */
     public function splice(int $offset, int|null $length=null, array $replacement=[]): CollectionInterface
     {
-        if( $length === null ) {
-            
-            $length = $this->count();
-        }
+        $length ??= $this->count();
 
         return static::makeNew(\array_splice($this->versatile_collections_items, $offset, $length, $replacement));
     }
@@ -1754,7 +1749,8 @@ trait CollectionInterfaceImplementationTrait
                     . " Collection Items: ". var_to_string($this->versatile_collections_items);
                     throw new RuntimeException($msg);
 
-                } else if (
+                } 
+                if (
                     $index_key !== null
                     &&
                     (
@@ -1773,37 +1769,37 @@ trait CollectionInterfaceImplementationTrait
                     . " Collection Items: ". var_to_string($this->versatile_collections_items);
                     throw new RuntimeException($msg);
 
+                } 
+
+                // At this point we know that $item has a key or property named after the value in $column_key
+                // At this point we know that $item has a key or property named after the value in $index_key, if $index_key !== null
+
+                if( $index_key === null ) {
+
+                    $column_2_return[] = $item[$column_key];
+
                 } else { 
-                    // At this point we know that $item has a key or property named after the value in $column_key
-                    // At this point we know that $item has a key or property named after the value in $index_key, if $index_key !== null
+                    // For sure $index_key !== null
+                    // and we already know that  $item has a key or property 
+                    // named after the value in $index_key since $index_key !== null
 
-                    if( $index_key === null ) {
+                    if(
+                        !\is_string($item[$index_key])
+                        && !\is_int($item[$index_key])
+                    ) {
+                        $function = __FUNCTION__;
+                        $class = $this::class;
+                        $item_type = Utils::gettype($item[$index_key]);
 
-                        $column_2_return[] = $item[$column_key];
-
-                    } else { 
-                        // For sure $index_key !== null
-                        // and we already know that  $item has a key or property 
-                        // named after the value in $index_key since $index_key !== null
-
-                        if(
-                            !\is_string($item[$index_key])
-                            && !\is_int($item[$index_key])
-                        ) {
-                            $function = __FUNCTION__;
-                            $class = $this::class;
-                            $item_type = Utils::gettype($item[$index_key]);
-
-                            $msg = "Error [{$class}::{$function}(...)]:"
-                            . " \$collection['{$coll_key}']['{$index_key}'] of type `$item_type`"
-                            . " has a non-string and non-int value of `". var_to_string($item[$index_key])."`"
-                            . " which cannot be used as a key in the collection to be returned by this method." .PHP_EOL
-                            . " Collection Items: ". var_to_string($this->versatile_collections_items).PHP_EOL .PHP_EOL;
-                            throw new RuntimeException($msg);
-                        }
-
-                        $column_2_return[$item[$index_key]] = $item[$column_key];
+                        $msg = "Error [{$class}::{$function}(...)]:"
+                        . " \$collection['{$coll_key}']['{$index_key}'] of type `$item_type`"
+                        . " has a non-string and non-int value of `". var_to_string($item[$index_key])."`"
+                        . " which cannot be used as a key in the collection to be returned by this method." .PHP_EOL
+                        . " Collection Items: ". var_to_string($this->versatile_collections_items).PHP_EOL .PHP_EOL;
+                        throw new RuntimeException($msg);
                     }
+
+                    $column_2_return[$item[$index_key]] = $item[$column_key];
                 }
 
             } else { // \is_object($item) === true && !($item instanceof ArrayAccess)
@@ -1874,11 +1870,12 @@ trait CollectionInterfaceImplementationTrait
      */
     public function whenTrue($truthy_value, callable $callback, callable|null $default=null): mixed {
         
-        if ( $truthy_value ) {
+        if ($truthy_value) {
             
             return $callback($this);
-            
-        } elseif ( $default !== null ) {
+        }
+
+        if ($default !== null) {
             
             return $default($this);
         }
@@ -2064,7 +2061,7 @@ trait CollectionInterfaceImplementationTrait
      */
     public function allSatisfyConditions(callable $callback, bool $bind_callback_to_this=true): bool 
     {
-        if( $bind_callback_to_this === true ) {
+        if( $bind_callback_to_this ) {
             
             $callback = Utils::bindObjectAndScopeToClosure(
                 Utils::getClosureFromCallable($callback), 

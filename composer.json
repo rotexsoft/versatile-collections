@@ -25,13 +25,13 @@
     "minimum-stability" : "dev",
     "prefer-stable" : true,
     "require" : {
-        "php" : ">=8.2.0"
+        "php" : ">=8.3.0"
     },
     "require-dev" : {
-        "phpunit/phpunit" : "^12.0 || ^11.0",
+        "phpunit/phpunit" : "^13.0 || ^12.0",
         "php-coveralls/php-coveralls" : "^2.0",
         "rector/rector" : "^2.0.0",
-        "vimeo/psalm" : "^6.0.0"
+        "vimeo/psalm" : "^7.0.0"
     },
     "autoload" : {
         "classmap" : [
@@ -49,7 +49,7 @@
     },
     "scripts" : {
         "test" : "vendor/bin/phpunit --coverage-text --display-all-issues",
-        "rector" : "vendor/bin/rector process src --dry-run",
+        "rector" : "vendor/bin/rector --clear-cache process src --dry-run",
         "psalm" : "vendor/bin/psalm --threads=1",
         "psalm-clear-cache": "vendor/bin/psalm --clear-global-cache && vendor/bin/psalm --clear-cache",
         "qa": "composer test && composer rector && composer psalm-clear-cache && composer psalm"

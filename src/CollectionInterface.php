@@ -890,15 +890,15 @@ interface CollectionInterface extends ArrayAccess, Countable, IteratorAggregate
      *                                    you want the variable $this to be undefined 
      *                                    inside the supplied $callback.
      * 
-     * @return mixed an array of all key(s) in the collection for which the callback 
-     *               returned true or false if the callback did not return true for 
-     *               any iteration over the collection
+     * @return array|false an array of all key(s) in the collection for which the callback 
+     *                    returned true or false if the callback did not return true for 
+     *                    any iteration over the collection
      * 
      * @used-for: accessing-or-extracting-keys-or-items, finding-or-searching-for-items
      * 
      * @title: Searches the collection using a callback. Returns an array of all corresponding key(s) in the collection for which the callback returns true or else returns false.
      */
-    public function searchByCallback(callable $callback, bool $bind_callback_to_this=true);
+    public function searchByCallback(callable $callback, bool $bind_callback_to_this=true): array|false;
     
     /**
      * Get and remove the first item from the collection.

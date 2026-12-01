@@ -11,7 +11,9 @@ namespace VersatileCollections;
 class MultiSortParameters 
 {    
     protected string $field_name = '';
+    
     protected int $sort_direction = SORT_ASC;
+    
     protected int $sort_type = SORT_REGULAR;
     
     /**         
